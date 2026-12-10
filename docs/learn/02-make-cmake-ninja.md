@@ -69,7 +69,7 @@ Because the benchmark and tests link only `vortex_core`, the matching engine bui
 
 Compiler flags set for every target: `-std=c++20 -Wall -Wextra -Wpedantic -fno-exceptions`.
 - `-Wall -Wextra -Wpedantic`: turn on most warnings.
-- `-fno-exceptions`: C++ exceptions are disabled. That is common in low-latency code, which is why the test uses a small `CHECK` macro instead of a framework that throws.
+- `-fno-exceptions`: C++ exceptions are disabled. That is common in low-latency code. The tests use GoogleTest (ADR 0008), built with the same flag.
 
 ## Release vs Debug
 
