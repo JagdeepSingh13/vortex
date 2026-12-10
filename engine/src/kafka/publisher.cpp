@@ -10,7 +10,7 @@
 #include "core/clock.h"
 #include "kafka/rdkafka.h"
 #include "kafka/service.h"
-#include "kafka/trade_encoder.h"
+#include "codec/trade_encoder.h"
 
 // publisher thread: pops trades from the outbound SPSC queue, turns them into trade.v1
 // JSON and produces them to Kafka "trades", keyed by symbol.
@@ -46,7 +46,7 @@ namespace exchange::kafka {
         }
     }
 
-    void run_publisher(const Options& options, const std::vector<SymbolConfig>& symbols,
+    void run_publisher(const Options& options, const std::vector<codec::SymbolConfig>& symbols,
         const std::string& run_id, OutboundQueue& outbound, Stats& stats, RunState& state,
         LatencyRecorder& queue_lag, LatencyRecorder& delivery, LatencyRecorder& end_to_end)
     {
@@ -65,8 +65,8 @@ namespace exchange::kafka {
         rd_kafka_conf_set_opaque(conf, &context);
         Client client(RD_KAFKA_PRODUCER, conf);
 
-        TradeEncoder encoder(symbols, run_id);
-        OutboundTrade trade{};
+        codec::TradeEncoder encoder(symbols, run_id);
+        codec::OutboundTrade trade{};
 
         while (true) {
             if (!outbound.pop(trade)) {

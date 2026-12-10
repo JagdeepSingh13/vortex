@@ -58,7 +58,7 @@ What `CMakeLists.txt` declares (simplified):
 | Target | Kind | Built from |
 |---|---|---|
 | `vortex_core` | Header-only library (`INTERFACE`): include paths, warnings, sanitizer flags. No outside libraries | `src/core/`, `src/matching/`, `src/service/` |
-| `vortex_kafka` | Static library: the consumer, engine and publisher threads. Links librdkafka, simdjson, yaml-cpp | `src/kafka/*.cpp` |
+| `vortex_kafka` | Static library: the consumer, engine and publisher threads, and the JSON and YAML conversion. Links librdkafka, simdjson, yaml-cpp | `src/kafka/*.cpp`, `src/codec/*.cpp` |
 | `vortex_engine` | Program: the engine as a Kafka service | `src/main.cpp` + `vortex_kafka` |
 | `latency_bench` | Program: the benchmark. Links `vortex_core` only | `bench/latency_bench.cpp` |
 | `engine_tests` | Test program (GoogleTest): golden replay + SPSC queue. Links `vortex_core` only | `tests/*.cpp` |

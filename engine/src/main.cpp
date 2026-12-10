@@ -13,9 +13,8 @@
 
 #include <librdkafka/rdkafka.h>
 
-#include "kafka/engine_thread.h"
 #include "kafka/service.h"
-#include "kafka/symbol_config.h"
+#include "codec/symbol_config.h"
 
 // vortex_engine: the matching engine as a Kafka service (ADR 0014).
 // this file only wires things up: read options and symbols, start the three threads
@@ -70,7 +69,7 @@ int main(int argc, char** argv) {
     std::signal(SIGINT, on_signal);
     std::signal(SIGTERM, on_signal);
 
-    const std::vector<kafka::SymbolConfig> symbols = kafka::load_symbols(options.symbols);
+    const std::vector<codec::SymbolConfig> symbols = codec::load_symbols(options.symbols);
     std::vector<core::Symbol> engine_symbols;
     std::string names;
     for (const auto& symbol : symbols) {

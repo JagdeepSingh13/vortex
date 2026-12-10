@@ -1,17 +1,20 @@
 #pragma once
 
+#include <algorithm>
 #include <atomic>
 #include <cstdint>
+#include <format>
 #include <string>
 #include <vector>
 
+#include "codec/messages.h"
+#include "codec/symbol_config.h"
 #include "core/spsc_queue.h"
 #include "core/types.h"
-#include "kafka/latency.h"
-#include "kafka/messages.h"
-#include "kafka/symbol_config.h"
+#include "matching/matching_engine.h"
+#include "service/exchange_core.h"
 
-// the engine as a Kafka service (ADR 0014): what the three threads share.
+// the engine as a Kafka service (ADR 0014): everything the three threads share.
 //
 //   Kafka "orders" -> [consumer] --SPSC--> [engine] --SPSC--> [publisher] -> Kafka "trades"
 //                      parse JSON           match              format JSON
@@ -22,14 +25,19 @@
 //   engine_thread.cpp  engine thread (the matching thread)
 //   publisher.cpp      publisher thread
 //   ../main.cpp        options, starts the threads, prints stats, ordered shutdown
+//   ../codec/          JSON and units conversion used by the consumer and publisher
 //
 // each SPSC queue has exactly one writer and one reader thread. the engine thread only
 // pops, calls ExchangeCore::handle and pushes; everything slow happens around it.
 
 namespace exchange::kafka {
 
-    using InboundQueue = core::SPSCQueue<InboundRequest, 65'536>;
-    using OutboundQueue = core::SPSCQueue<OutboundTrade, 65'536>;
+    // a few hundred thousand resting orders per book; ~45 MB per symbol
+    using Engine = matching::MatchingEngine<131'072, 16'384, 8'192, 16'384>;
+    using Core = service::ExchangeCore<Engine>;
+
+    using InboundQueue = core::SPSCQueue<codec::InboundRequest, 65'536>;
+    using OutboundQueue = core::SPSCQueue<codec::OutboundTrade, 65'536>;
 
     struct Options {
         std::string bootstrap = "kafka:29092";
@@ -71,16 +79,50 @@ namespace exchange::kafka {
         }
     };
 
+    // latency samples in microseconds, kept by one thread (consumer or publisher) and turned
+    // into percentiles at the end of a run. allocation is fine here: these threads are not
+    // the matching thread.
+    class LatencyRecorder {
+    public:
+        explicit LatencyRecorder(std::size_t expected = 1'000'000) { samples_.reserve(expected); }
+
+        void record(std::int64_t microseconds) {
+            samples_.push_back(microseconds < 0 ? 0 : microseconds);
+        }
+
+        [[nodiscard]] std::size_t count() const { return samples_.size(); }
+
+        // "n=… p50=… p90=… p99=… p99.9=… max=… (us)"; sorts in place, call once at the end
+        [[nodiscard]] std::string summary() {
+            if (samples_.empty()) {
+                return "n=0";
+            }
+            std::ranges::sort(samples_);
+            const auto at = [&](double q) {
+                return samples_[static_cast<std::size_t>(q * static_cast<double>(samples_.size() - 1))];
+            };
+            return std::format("n={} p50={} p90={} p99={} p99.9={} max={} (us)",
+                samples_.size(), at(0.50), at(0.90), at(0.99), at(0.999), samples_.back());
+        }
+
+    private:
+        std::vector<std::int64_t> samples_;
+    };
+
     inline void relaxed_add(std::atomic<std::uint64_t>& counter) {
         counter.fetch_add(1, std::memory_order_relaxed);
     }
 
     // consumer thread: Kafka "orders" -> decode -> inbound queue
-    void run_consumer(const Options& options, const std::vector<SymbolConfig>& symbols,
+    void run_consumer(const Options& options, const std::vector<codec::SymbolConfig>& symbols,
         InboundQueue& inbound, Stats& stats, RunState& state, LatencyRecorder& ingest);
 
+    // engine thread: the only thread that touches the order books. it pops a request,
+    // matches it, pushes the resulting trades. no I/O, locks, allocation or logging
+    void run_engine(Core& core, InboundQueue& inbound, OutboundQueue& outbound, Stats& stats, RunState& state);
+
     // publisher thread: outbound queue -> encode -> Kafka "trades"
-    void run_publisher(const Options& options, const std::vector<SymbolConfig>& symbols,
+    void run_publisher(const Options& options, const std::vector<codec::SymbolConfig>& symbols,
         const std::string& run_id, OutboundQueue& outbound, Stats& stats, RunState& state,
         LatencyRecorder& queue_lag, LatencyRecorder& delivery, LatencyRecorder& end_to_end);
 }

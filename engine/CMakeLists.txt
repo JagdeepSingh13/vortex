@@ -12,7 +12,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Targets, from the bottom up (ADR 0019):
 #
 #   vortex_core     header-only: core/, matching/, service/. No outside libraries.
-#   vortex_kafka    the Kafka service threads (kafka/*.cpp). librdkafka, simdjson, yaml-cpp.
+#   vortex_kafka    the Kafka service threads (kafka/) and format conversion (codec/).
+#                   librdkafka, simdjson, yaml-cpp.
 #   vortex_engine   the program: main.cpp + vortex_kafka
 #   latency_bench   benchmark: vortex_core only
 #   engine_tests    golden replay + SPSC tests: vortex_core only
@@ -45,7 +46,7 @@ if(VORTEX_SANITIZE)
     target_link_options(vortex_core INTERFACE -fsanitize=${VORTEX_SANITIZE})
 endif()
 
-# ---- vortex_kafka: consumer, engine and publisher threads (ADR 0014) ----
+# ---- vortex_kafka: consumer, engine and publisher threads + codec (ADR 0014, 0019) ----
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(RDKAFKA REQUIRED IMPORTED_TARGET rdkafka=2.3.0)
 find_package(simdjson 3.6 REQUIRED)
@@ -57,7 +58,7 @@ add_library(
         src/kafka/consumer.cpp
         src/kafka/engine_thread.cpp
         src/kafka/publisher.cpp
-        src/kafka/symbol_config.cpp
+        src/codec/symbol_config.cpp
 )
 
 target_link_libraries(
@@ -73,7 +74,7 @@ target_link_libraries(
 
 # yaml-cpp reports errors by throwing; only this file is built with exceptions and it
 # catches everything, so no exception reaches the -fno-exceptions engine code
-set_source_files_properties(src/kafka/symbol_config.cpp PROPERTIES COMPILE_OPTIONS -fexceptions)
+set_source_files_properties(src/codec/symbol_config.cpp PROPERTIES COMPILE_OPTIONS -fexceptions)
 
 # ---- vortex_engine: the program ----
 add_executable(vortex_engine src/main.cpp)

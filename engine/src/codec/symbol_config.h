@@ -13,7 +13,7 @@
 //   engine qty    = qty_lots    * lot_size
 // read once at startup, never on the matching thread.
 
-namespace exchange::kafka {
+namespace exchange::codec {
 
     struct SymbolConfig {
         std::string name;

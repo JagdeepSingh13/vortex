@@ -1,6 +1,6 @@
 #include <thread>
 
-#include "kafka/engine_thread.h"
+#include "kafka/service.h"
 
 namespace exchange::kafka {
 
@@ -19,7 +19,7 @@ namespace exchange::kafka {
             void broadcast(const protocol::ServerMessage&) {}
 
             void trade(const matching::Trade& trade, core::Timestamp event_time_ns) {
-                const OutboundTrade out{
+                const codec::OutboundTrade out{
                     .trade = trade, .event_time_ns = event_time_ns, .order_time_ns = order_time_ns };
                 // a trade is never dropped: if the publisher is behind, the engine waits
                 while (!outbound.push(out)) {
@@ -32,7 +32,7 @@ namespace exchange::kafka {
 
     void run_engine(Core& core, InboundQueue& inbound, OutboundQueue& outbound, Stats& stats, RunState& state) {
         KafkaSink sink{ outbound, stats };
-        InboundRequest request{};
+        codec::InboundRequest request{};
 
         while (true) {
             if (inbound.pop(request)) {

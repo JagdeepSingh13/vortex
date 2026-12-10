@@ -6,7 +6,7 @@
 #include <librdkafka/rdkafka.h>
 
 #include "core/clock.h"
-#include "kafka/order_decoder.h"
+#include "codec/order_decoder.h"
 #include "kafka/rdkafka.h"
 #include "kafka/service.h"
 
@@ -35,7 +35,7 @@ namespace exchange::kafka {
         }
     }
 
-    void run_consumer(const Options& options, const std::vector<SymbolConfig>& symbols,
+    void run_consumer(const Options& options, const std::vector<codec::SymbolConfig>& symbols,
         InboundQueue& inbound, Stats& stats, RunState& state, LatencyRecorder& ingest)
     {
         rd_kafka_conf_t* conf = make_conf({
@@ -60,7 +60,7 @@ namespace exchange::kafka {
         }
         rd_kafka_topic_partition_list_destroy(topics);
 
-        OrderDecoder decoder(symbols);
+        codec::OrderDecoder decoder(symbols);
         std::uint64_t reported_errors = 0;
 
         while (!state.stop.load(std::memory_order_relaxed)) {
@@ -77,7 +77,7 @@ namespace exchange::kafka {
             }
 
             const core::Timestamp received = core::wall_clock_ns();
-            DecodeError error = DecodeError::NONE;
+            codec::DecodeError error = codec::DecodeError::NONE;
             const std::string_view payload(static_cast<const char*>(message->payload), message->len);
             const auto request = decoder.decode(payload, received, error);
             rd_kafka_message_destroy(message);
@@ -85,7 +85,7 @@ namespace exchange::kafka {
             if (!request) {
                 relaxed_add(stats.decode_errors);
                 if (reported_errors++ < 5) {
-                    std::fprintf(stderr, "consumer: skipped message (%s)\n", to_string(error));
+                    std::fprintf(stderr, "consumer: skipped message (%s)\n", codec::to_string(error));
                 }
                 continue;
             }

@@ -9,8 +9,8 @@
 
 #include "core/types.h"
 #include "service/protocol.h"
-#include "kafka/messages.h"
-#include "kafka/symbol_config.h"
+#include "codec/messages.h"
+#include "codec/symbol_config.h"
 
 // OutboundTrade -> trade.v1 JSON, on the publisher thread.
 //
@@ -18,7 +18,7 @@
 // packed 64-bit order id -> the producer's (participant_id, order_id) pair. every value
 // is an integer written with std::format, so no float ever appears in the output.
 
-namespace exchange::kafka {
+namespace exchange::codec {
 
     class TradeEncoder {
     public:
