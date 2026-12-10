@@ -54,7 +54,10 @@ find_package(yaml-cpp 0.8 REQUIRED)
 
 add_executable(
     vortex_engine
-    src/kafka_main.cpp
+    src/main.cpp
+    src/kafka/consumer.cpp
+    src/kafka/engine_thread.cpp
+    src/kafka/publisher.cpp
     src/kafka/symbol_config.cpp
 )
 

@@ -41,8 +41,8 @@ Kafka "orders" -> [consumer thread] --SPSC--> [engine thread] --SPSC--> [publish
 
 - `core/`: fixed-width types (`Price` = int64, `Quantity` = uint32, 8-byte `Symbol`), memory pool, SPSC queue, clocks.
 - `matching/`: `MatchingEngine` routes by symbol to an `OrderBook`; books keep price levels with intrusive FIFO lists of pooled `Order`s. Supports LIMIT, MARKET, IOC, FOK, GTC, STOP, STOP_LIMIT, ICEBERG, POST_ONLY; cancel and modify. Events are a tagged union written into a preallocated buffer; no heap allocation on the matching path.
-- `exchange/`: `ExchangeCore` validates requests, packs (participant, order id) into one 64-bit id, stamps UTC event time once per request (ADR 0009) and hands events to a sink; `protocol.h` holds the request and report structs.
-- `kafka/` + `kafka_main.cpp`: the Kafka service (ADR 0014). Three threads, two SPSC queues, backpressure instead of drops, ordered shutdown. Units are converted only at the edges (ADR 0004). Each start is a new session with a fresh `engine_run_id`, reading `orders` from the end.
+- `service/` (was `exchange/`, renamed 2026-12-10): `ExchangeCore` validates requests, packs (participant, order id) into one 64-bit id, stamps UTC event time once per request (ADR 0009) and hands events to a sink; `protocol.h` holds the request and report structs.
+- `kafka/` + `main.cpp`: the Kafka service (ADR 0014). One file per thread (`consumer.cpp`, `engine_thread.cpp`, `publisher.cpp`), shared state in `kafka/service.h`; `main.cpp` only wires them up. Three threads, two SPSC queues, backpressure instead of drops, ordered shutdown. Units are converted only at the edges (ADR 0004). Each start is a new session with a fresh `engine_run_id`, reading `orders` from the end.
 - The TCP gateway, bots and trader terminal from the original `cpp_exchange` were removed in M5 (ADR 0015).
 
 Known gaps:
