@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1430" height="850" viewBox="0 0 1430 850" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e1e1e"/></marker></defs>
+<rect width="1430" height="850" fill="#ffffff"/>
+<text x="40" y="44" font-size="26" fill="#1e1e1e" font-weight="bold" text-anchor="start">Inside the engine: three threads, two queues, one direction</text>
+<rect x="40" y="80" width="250" height="90" rx="6" fill="#fff3bf" stroke="#1e1e1e" stroke-width="2"/>
+<text x="56" y="112" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Kafka "orders"</text>
+<line x1="56" y1="126" x2="274" y2="126" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="56" y="152" font-size="17" fill="#343a40" text-anchor="start">order.v1 JSON</text>
+<rect x="1140" y="80" width="250" height="90" rx="6" fill="#fff3bf" stroke="#1e1e1e" stroke-width="2"/>
+<text x="1156" y="112" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Kafka "trades"</text>
+<line x1="1156" y1="126" x2="1374" y2="126" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="1156" y="152" font-size="17" fill="#343a40" text-anchor="start">trade.v1 JSON</text>
+<rect x="40" y="230" width="250" height="210" rx="6" fill="#f1f3f5" stroke="#1e1e1e" stroke-width="2"/>
+<text x="56" y="262" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Consumer thread</text>
+<line x1="56" y1="276" x2="274" y2="276" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="56" y="302" font-size="17" fill="#343a40" text-anchor="start">reads orders</text>
+<text x="56" y="325" font-size="17" fill="#343a40" text-anchor="start">decodes JSON (simdjson)</text>
+<text x="56" y="348" font-size="17" fill="#343a40" text-anchor="start">ticks to engine units</text>
+<text x="56" y="371" font-size="17" fill="#343a40" text-anchor="start">waits if the queue is</text>
+<text x="56" y="394" font-size="17" fill="#343a40" text-anchor="start">full, never drops</text>
+<text x="56" y="417" font-size="17" fill="#343a40" text-anchor="start">kafka/consumer.cpp</text>
+<rect x="350" y="270" width="160" height="130" rx="6" fill="#d3f9d8" stroke="#1e1e1e" stroke-width="2"/>
+<text x="366" y="302" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">SPSC queue</text>
+<line x1="366" y1="316" x2="494" y2="316" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="366" y="342" font-size="17" fill="#343a40" text-anchor="start">65,536 slots</text>
+<text x="366" y="365" font-size="17" fill="#343a40" text-anchor="start">InboundRequest</text>
+<rect x="570" y="230" width="290" height="210" rx="6" fill="#d0ebff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="586" y="262" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Engine thread</text>
+<line x1="586" y1="276" x2="844" y2="276" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="586" y="302" font-size="17" fill="#343a40" text-anchor="start">ExchangeCore checks the</text>
+<text x="586" y="325" font-size="17" fill="#343a40" text-anchor="start">request, stamps event time</text>
+<text x="586" y="348" font-size="17" fill="#343a40" text-anchor="start">MatchingEngine matches</text>
+<text x="586" y="371" font-size="17" fill="#343a40" text-anchor="start">no heap, locks, I/O or logs</text>
+<text x="586" y="394" font-size="17" fill="#343a40" text-anchor="start">kafka/engine_thread.cpp</text>
+<rect x="920" y="270" width="160" height="130" rx="6" fill="#d3f9d8" stroke="#1e1e1e" stroke-width="2"/>
+<text x="936" y="302" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">SPSC queue</text>
+<line x1="936" y1="316" x2="1064" y2="316" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="936" y="342" font-size="17" fill="#343a40" text-anchor="start">65,536 slots</text>
+<text x="936" y="365" font-size="17" fill="#343a40" text-anchor="start">OutboundTrade</text>
+<rect x="1140" y="230" width="250" height="210" rx="6" fill="#f1f3f5" stroke="#1e1e1e" stroke-width="2"/>
+<text x="1156" y="262" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Publisher thread</text>
+<line x1="1156" y1="276" x2="1374" y2="276" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="1156" y="302" font-size="17" fill="#343a40" text-anchor="start">engine units to ticks</text>
+<text x="1156" y="325" font-size="17" fill="#343a40" text-anchor="start">encodes trade.v1 JSON</text>
+<text x="1156" y="348" font-size="17" fill="#343a40" text-anchor="start">sends, keyed by symbol</text>
+<text x="1156" y="371" font-size="17" fill="#343a40" text-anchor="start">flushes on shutdown</text>
+<text x="1156" y="394" font-size="17" fill="#343a40" text-anchor="start">kafka/publisher.cpp</text>
+<line x1="165" y1="170" x2="165" y2="226" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="175.0" y="194.0" font-size="15" fill="#495057" text-anchor="start">poll</text>
+<line x1="1265" y1="230" x2="1265" y2="174" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="1275.0" y="198.0" font-size="15" fill="#495057" text-anchor="start">produce</text>
+<line x1="290" y1="335" x2="346" y2="335" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="318.0" y="325.0" font-size="15" fill="#495057" text-anchor="middle">push</text>
+<line x1="510" y1="335" x2="566" y2="335" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="538.0" y="325.0" font-size="15" fill="#495057" text-anchor="middle">pop</text>
+<line x1="860" y1="335" x2="916" y2="335" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="888.0" y="325.0" font-size="15" fill="#495057" text-anchor="middle">push</text>
+<line x1="1080" y1="335" x2="1136" y2="335" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="1108.0" y="325.0" font-size="15" fill="#495057" text-anchor="middle">pop</text>
+<text x="40" y="476" font-size="16" fill="#495057" text-anchor="start">Ctrl+C stops them in order: consumer, then engine (drains its queue), then publisher (flushes to Kafka).</text>
+<text x="40" y="500" font-size="16" fill="#495057" text-anchor="start">main.cpp only starts the three threads, prints stats every 5 s and shuts them down.</text>
+<rect x="40" y="600" width="196" height="160" rx="6" fill="#f1f3f5" stroke="#1e1e1e" stroke-width="2"/>
+<text x="56" y="632" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">core/</text>
+<line x1="56" y1="646" x2="220" y2="646" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="56" y="672" font-size="17" fill="#343a40" text-anchor="start">types, clocks,</text>
+<text x="56" y="695" font-size="17" fill="#343a40" text-anchor="start">memory pool,</text>
+<text x="56" y="718" font-size="17" fill="#343a40" text-anchor="start">SPSC queue</text>
+<rect x="262" y="600" width="196" height="160" rx="6" fill="#d0ebff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="278" y="632" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">matching/</text>
+<line x1="278" y1="646" x2="442" y2="646" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="278" y="672" font-size="17" fill="#343a40" text-anchor="start">order books,</text>
+<text x="278" y="695" font-size="17" fill="#343a40" text-anchor="start">price levels,</text>
+<text x="278" y="718" font-size="17" fill="#343a40" text-anchor="start">match events</text>
+<rect x="484" y="600" width="196" height="160" rx="6" fill="#d0ebff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="500" y="632" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">service/</text>
+<line x1="500" y1="646" x2="664" y2="646" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="500" y="672" font-size="17" fill="#343a40" text-anchor="start">ExchangeCore:</text>
+<text x="500" y="695" font-size="17" fill="#343a40" text-anchor="start">checks, order ids,</text>
+<text x="500" y="718" font-size="17" fill="#343a40" text-anchor="start">event time</text>
+<rect x="706" y="600" width="196" height="160" rx="6" fill="#e5dbff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="722" y="632" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">codec/</text>
+<line x1="722" y1="646" x2="886" y2="646" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="722" y="672" font-size="17" fill="#343a40" text-anchor="start">JSON and YAML</text>
+<text x="722" y="695" font-size="17" fill="#343a40" text-anchor="start">to and from the</text>
+<text x="722" y="718" font-size="17" fill="#343a40" text-anchor="start">engine's structs</text>
+<rect x="928" y="600" width="196" height="160" rx="6" fill="#f1f3f5" stroke="#1e1e1e" stroke-width="2"/>
+<text x="944" y="632" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">kafka/</text>
+<line x1="944" y1="646" x2="1108" y2="646" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="944" y="672" font-size="17" fill="#343a40" text-anchor="start">one file per</text>
+<text x="944" y="695" font-size="17" fill="#343a40" text-anchor="start">thread, shared</text>
+<text x="944" y="718" font-size="17" fill="#343a40" text-anchor="start">state in service.h</text>
+<rect x="1150" y="600" width="196" height="160" rx="6" fill="#f1f3f5" stroke="#1e1e1e" stroke-width="2"/>
+<text x="1166" y="632" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">main.cpp</text>
+<line x1="1166" y1="646" x2="1330" y2="646" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="1166" y="672" font-size="17" fill="#343a40" text-anchor="start">options, signals,</text>
+<text x="1166" y="695" font-size="17" fill="#343a40" text-anchor="start">starts threads,</text>
+<text x="1166" y="718" font-size="17" fill="#343a40" text-anchor="start">summaries</text>
+<line x1="236" y1="680.0" x2="258" y2="680.0" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<line x1="458" y1="680.0" x2="480" y2="680.0" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<line x1="680" y1="680.0" x2="702" y2="680.0" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<line x1="902" y1="680.0" x2="924" y2="680.0" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<line x1="1124" y1="680.0" x2="1146" y2="680.0" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="40" y="578" font-size="18" fill="#1e1e1e" font-weight="bold" text-anchor="start">Code folders (engine/src). Each one uses only the folders to its left.</text>
+<text x="40" y="800" font-size="16" fill="#495057" text-anchor="start">CMake: core, matching and service form vortex_core (headers only, used by the tests and the benchmark);</text>
+<text x="40" y="824" font-size="16" fill="#495057" text-anchor="start">codec and kafka form vortex_kafka (librdkafka, simdjson, yaml-cpp); main.cpp builds the vortex_engine program.</text>
+</svg>

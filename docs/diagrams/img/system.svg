@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="1330" viewBox="0 0 1420 1330" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e1e1e"/></marker></defs>
+<rect width="1420" height="1330" fill="#ffffff"/>
+<text x="40" y="44" font-size="26" fill="#1e1e1e" font-weight="bold" text-anchor="start">vortex: how orders become trades, prices and analytics</text>
+<rect x="880" y="24" width="34" height="20" rx="3" fill="#ffffff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="924" y="40" font-size="15" fill="#495057" text-anchor="start">built</text>
+<rect x="980" y="24" width="34" height="20" rx="3" fill="#ffffff" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="1024" y="40" font-size="15" fill="#495057" text-anchor="start">planned (milestone in the title)</text>
+<rect x="40" y="80" width="290" height="130" rx="6" fill="#f1f3f5" stroke="#1e1e1e" stroke-width="2"/>
+<text x="56" y="112" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Simulator</text>
+<line x1="56" y1="126" x2="314" y2="126" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="56" y="152" font-size="17" fill="#343a40" text-anchor="start">Python, make sim</text>
+<text x="56" y="175" font-size="17" fill="#343a40" text-anchor="start">random order flow</text>
+<text x="56" y="198" font-size="17" fill="#343a40" text-anchor="start">order.v1 JSON</text>
+<rect x="40" y="230" width="290" height="110" rx="6" fill="#ffffff" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="56" y="262" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Order entry (M11)</text>
+<line x1="56" y1="276" x2="314" y2="276" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="56" y="302" font-size="17" fill="#343a40" text-anchor="start">Spring Boot POST /orders</text>
+<text x="56" y="325" font-size="17" fill="#343a40" text-anchor="start">sends order.v1 too</text>
+<rect x="390" y="80" width="290" height="260" rx="6" fill="#fff3bf" stroke="#1e1e1e" stroke-width="2"/>
+<text x="406" y="112" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Kafka "orders"</text>
+<line x1="406" y1="126" x2="664" y2="126" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="406" y="152" font-size="17" fill="#343a40" text-anchor="start">KRaft, 3 partitions</text>
+<text x="406" y="175" font-size="17" fill="#343a40" text-anchor="start">key = symbol, so one</text>
+<text x="406" y="198" font-size="17" fill="#343a40" text-anchor="start">symbol keeps its order</text>
+<text x="406" y="221" font-size="17" fill="#343a40" text-anchor="start">murmur2 partitioner</text>
+<text x="406" y="244" font-size="17" fill="#343a40" text-anchor="start">in every producer</text>
+<text x="406" y="267" font-size="17" fill="#343a40" text-anchor="start">1-day retention</text>
+<rect x="740" y="80" width="290" height="260" rx="6" fill="#f1f3f5" stroke="#1e1e1e" stroke-width="2"/>
+<text x="756" y="112" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">C++ matching engine</text>
+<line x1="756" y1="126" x2="1014" y2="126" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="756" y="152" font-size="17" fill="#343a40" text-anchor="start">consumer, engine and</text>
+<text x="756" y="175" font-size="17" fill="#343a40" text-anchor="start">publisher threads joined</text>
+<text x="756" y="198" font-size="17" fill="#343a40" text-anchor="start">by lock-free queues</text>
+<text x="756" y="221" font-size="17" fill="#343a40" text-anchor="start">price-time priority books</text>
+<text x="756" y="244" font-size="17" fill="#343a40" text-anchor="start">integers only (ticks, lots)</text>
+<text x="756" y="267" font-size="17" fill="#343a40" text-anchor="start">stamps event_time_ns</text>
+<rect x="1090" y="80" width="290" height="260" rx="6" fill="#f1f3f5" stroke="#1e1e1e" stroke-width="2"/>
+<text x="1106" y="112" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">config/symbols.yaml</text>
+<line x1="1106" y1="126" x2="1364" y2="126" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="1106" y="152" font-size="17" fill="#343a40" text-anchor="start">tick size and lot size</text>
+<text x="1106" y="175" font-size="17" fill="#343a40" text-anchor="start">per symbol</text>
+<text x="1106" y="198" font-size="17" fill="#343a40" text-anchor="start">the one source of truth</text>
+<text x="1106" y="221" font-size="17" fill="#343a40" text-anchor="start">for units, read by the</text>
+<text x="1106" y="244" font-size="17" fill="#343a40" text-anchor="start">simulator, the engine and</text>
+<text x="1106" y="267" font-size="17" fill="#343a40" text-anchor="start">(later) the gold models</text>
+<line x1="330" y1="145" x2="386" y2="145" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<line x1="330" y1="285" x2="386" y2="285" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<line x1="680" y1="210" x2="736" y2="210" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<line x1="1090" y1="210" x2="1034" y2="210" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="1062.0" y="200.0" font-size="15" fill="#495057" text-anchor="middle">units</text>
+<rect x="40" y="410" width="1340" height="100" rx="6" fill="#fff3bf" stroke="#1e1e1e" stroke-width="2"/>
+<text x="56" y="442" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Kafka "trades"</text>
+<line x1="56" y1="456" x2="1364" y2="456" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="56" y="482" font-size="17" fill="#343a40" text-anchor="start">trade.v1 JSON, key = symbol, 3 partitions. Every reader below has its own consumer group, so each one sees every trade.</text>
+<line x1="885.0" y1="340" x2="885.0" y2="406" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="895.0" y="369.0" font-size="15" fill="#495057" text-anchor="start">trade.v1</text>
+<rect x="40" y="600" width="290" height="130" rx="6" fill="#ffe8cc" stroke="#1e1e1e" stroke-width="2"/>
+<text x="56" y="632" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Market data service</text>
+<line x1="56" y1="646" x2="314" y2="646" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="56" y="672" font-size="17" fill="#343a40" text-anchor="start">Java 25, Spring Boot</text>
+<text x="56" y="695" font-size="17" fill="#343a40" text-anchor="start">one listener per partition</text>
+<text x="56" y="718" font-size="17" fill="#343a40" text-anchor="start">duplicate check per trade</text>
+<rect x="40" y="790" width="290" height="130" rx="6" fill="#ffe8cc" stroke="#1e1e1e" stroke-width="2"/>
+<text x="56" y="822" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Redis</text>
+<line x1="56" y1="836" x2="314" y2="836" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="56" y="862" font-size="17" fill="#343a40" text-anchor="start">last price per symbol</text>
+<text x="56" y="885" font-size="17" fill="#343a40" text-anchor="start">current 1-min candle</text>
+<text x="56" y="908" font-size="17" fill="#343a40" text-anchor="start">candles expire after 24 h</text>
+<rect x="40" y="980" width="290" height="130" rx="6" fill="#ffe8cc" stroke="#1e1e1e" stroke-width="2"/>
+<text x="56" y="1012" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Readers</text>
+<line x1="56" y1="1026" x2="314" y2="1026" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="56" y="1052" font-size="17" fill="#343a40" text-anchor="start">GET /prices, /candles</text>
+<text x="56" y="1075" font-size="17" fill="#343a40" text-anchor="start">make candles (terminal)</text>
+<text x="56" y="1098" font-size="17" fill="#343a40" text-anchor="start">redraws every second</text>
+<line x1="80" y1="510" x2="80" y2="596" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="90.0" y="549.0" font-size="15" fill="#495057" text-anchor="start">hot path:</text>
+<text x="90.0" y="569.0" font-size="15" fill="#495057" text-anchor="start">milliseconds</text>
+<line x1="80" y1="730" x2="80" y2="786" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="90.0" y="754.0" font-size="15" fill="#495057" text-anchor="start">Lua script</text>
+<text x="90.0" y="774.0" font-size="15" fill="#495057" text-anchor="start">per trade</text>
+<line x1="80" y1="920" x2="80" y2="976" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<rect x="390" y="600" width="290" height="130" rx="6" fill="#d0ebff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="406" y="632" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Bronze (Spark)</text>
+<line x1="406" y1="646" x2="664" y2="646" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="406" y="672" font-size="17" fill="#343a40" text-anchor="start">every message as received</text>
+<text x="406" y="695" font-size="17" fill="#343a40" text-anchor="start">exactly once per offset</text>
+<text x="406" y="718" font-size="17" fill="#343a40" text-anchor="start">10 s micro-batches</text>
+<rect x="390" y="790" width="290" height="130" rx="6" fill="#d0ebff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="406" y="822" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Silver</text>
+<line x1="406" y1="836" x2="664" y2="836" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="406" y="862" font-size="17" fill="#343a40" text-anchor="start">each trade once (dedup)</text>
+<text x="406" y="885" font-size="17" fill="#343a40" text-anchor="start">bad rows to trades_rejected</text>
+<text x="406" y="908" font-size="17" fill="#343a40" text-anchor="start">make silver, MERGE</text>
+<rect x="390" y="980" width="290" height="130" rx="6" fill="#ffffff" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="406" y="1012" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Gold (dbt, M9)</text>
+<line x1="406" y1="1026" x2="664" y2="1026" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="406" y="1052" font-size="17" fill="#343a40" text-anchor="start">1-min candles, VWAP,</text>
+<text x="406" y="1075" font-size="17" fill="#343a40" text-anchor="start">daily stats; decimals</text>
+<text x="406" y="1098" font-size="17" fill="#343a40" text-anchor="start">appear only here</text>
+<rect x="390" y="1170" width="290" height="130" rx="6" fill="#ffffff" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="406" y="1202" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Dashboard (M11)</text>
+<line x1="406" y1="1216" x2="664" y2="1216" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="406" y="1242" font-size="17" fill="#343a40" text-anchor="start">charts over gold</text>
+<text x="406" y="1265" font-size="17" fill="#343a40" text-anchor="start">for people</text>
+<line x1="430" y1="510" x2="430" y2="596" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="440.0" y="549.0" font-size="15" fill="#495057" text-anchor="start">cold path:</text>
+<text x="440.0" y="569.0" font-size="15" fill="#495057" text-anchor="start">seconds to minutes,</text>
+<text x="440.0" y="589.0" font-size="15" fill="#495057" text-anchor="start">the source of truth</text>
+<line x1="430" y1="730" x2="430" y2="786" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<line x1="430" y1="920" x2="430" y2="976" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#head)"/>
+<line x1="430" y1="1110" x2="430" y2="1166" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#head)"/>
+<rect x="740" y="790" width="290" height="320" rx="6" fill="#ffffff" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="756" y="822" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Airflow (M9)</text>
+<line x1="756" y1="836" x2="1014" y2="836" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="756" y="862" font-size="17" fill="#343a40" text-anchor="start">runs silver and dbt</text>
+<text x="756" y="885" font-size="17" fill="#343a40" text-anchor="start">on a schedule</text>
+<text x="756" y="908" font-size="17" fill="#343a40" text-anchor="start">data quality checks</text>
+<text x="756" y="931" font-size="17" fill="#343a40" text-anchor="start">Iceberg maintenance:</text>
+<text x="756" y="954" font-size="17" fill="#343a40" text-anchor="start">compaction, snapshot</text>
+<text x="756" y="977" font-size="17" fill="#343a40" text-anchor="start">expiry</text>
+<line x1="740" y1="855.0" x2="684" y2="855.0" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="712.0" y="845.0" font-size="15" fill="#495057" text-anchor="middle">runs</text>
+<line x1="740" y1="1045.0" x2="684" y2="1045.0" stroke="#1e1e1e" stroke-width="2" marker-end="url(#head)"/>
+<text x="712.0" y="1035.0" font-size="15" fill="#495057" text-anchor="middle">runs</text>
+<rect x="740" y="1170" width="290" height="130" rx="6" fill="#d3f9d8" stroke="#1e1e1e" stroke-width="2"/>
+<text x="756" y="1202" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Iceberg storage</text>
+<line x1="756" y1="1216" x2="1014" y2="1216" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="756" y="1242" font-size="17" fill="#343a40" text-anchor="start">bronze, silver and gold</text>
+<text x="756" y="1265" font-size="17" fill="#343a40" text-anchor="start">live in SeaweedFS (S3 API)</text>
+<text x="756" y="1288" font-size="17" fill="#343a40" text-anchor="start">AWS S3 via Terraform (M10)</text>
+<rect x="1090" y="600" width="290" height="130" rx="6" fill="#ffffff" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="1106" y="632" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">ClickHouse (M9.5)</text>
+<line x1="1106" y1="646" x2="1364" y2="646" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="1106" y="672" font-size="17" fill="#343a40" text-anchor="start">every trade queryable</text>
+<text x="1106" y="695" font-size="17" fill="#343a40" text-anchor="start">within seconds</text>
+<text x="1106" y="718" font-size="17" fill="#343a40" text-anchor="start">checked against gold</text>
+<rect x="1090" y="790" width="290" height="130" rx="6" fill="#ffffff" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="1106" y="822" font-size="22" fill="#1e1e1e" font-weight="bold" text-anchor="start">Grafana (M9.5)</text>
+<line x1="1106" y1="836" x2="1364" y2="836" stroke="#495057" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="1106" y="862" font-size="17" fill="#343a40" text-anchor="start">live market dashboard</text>
+<text x="1106" y="885" font-size="17" fill="#343a40" text-anchor="start">top movers, volume</text>
+<line x1="1130" y1="510" x2="1130" y2="596" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#head)"/>
+<text x="1140.0" y="549.0" font-size="15" fill="#495057" text-anchor="start">analytics</text>
+<line x1="1130" y1="730" x2="1130" y2="786" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#head)"/>
+</svg>
