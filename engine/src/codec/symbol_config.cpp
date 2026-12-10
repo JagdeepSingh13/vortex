@@ -1,4 +1,4 @@
-#include "kafka/symbol_config.h"
+#include "codec/symbol_config.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -10,7 +10,7 @@
 // values. every exception is caught here and turned into a clear startup error, so no
 // exception ever crosses into the -fno-exceptions code that includes the header.
 
-namespace exchange::kafka {
+namespace exchange::codec {
 
     namespace {
         [[noreturn]] void fail(const std::string& message) {

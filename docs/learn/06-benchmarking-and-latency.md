@@ -74,7 +74,7 @@ Per-request timers add work, so throughput is measured in a separate run with no
 
 ### 4. Workload: a realistic order stream
 
-The same deterministic generator as the golden test ([order_stream.h](../../engine/support/order_stream.h)), but in **feedback mode**: it reads the engine's events and only cancels or modifies orders that are still live. Without feedback, 35% of requests were cancels of orders that had already filled. Those are cheap rejects (110 ns), and they made the engine look faster than it is. **The workload decides the numbers**, so it is described in every result file.
+The same deterministic generator as the golden test ([order_stream.h](../../engine/testing/order_stream.h)), but in **feedback mode**: it reads the engine's events and only cancels or modifies orders that are still live. Without feedback, 35% of requests were cancels of orders that had already filled. Those are cheap rejects (110 ns), and they made the engine look faster than it is. **The workload decides the numbers**, so it is described in every result file.
 
 Mix in the measured run: 32% adds that rest, 11% adds that trade, 13% IOC/FOK/stop, 25% cancels, 13% modifies, 5% rejects; 28.6% of requests produce a trade; 2.44 events per request.
 

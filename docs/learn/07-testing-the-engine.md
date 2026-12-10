@@ -16,7 +16,7 @@ make test-all    # plus AddressSanitizer/UBSan and ThreadSanitizer builds (slow)
 
 Optimising a matching engine means rewriting hot code: swapping data structures, changing memory layout. The danger is changing *what* it does while changing *how fast*. A golden test (also called a snapshot or approval test) answers that directly:
 
-1. A deterministic generator ([order_stream.h](../../engine/support/order_stream.h)) produces the same 300,000 requests every time: limit, market, IOC, FOK, GTC, post-only, iceberg, stop, stop-limit, cancels and modifies on two symbols.
+1. A deterministic generator ([order_stream.h](../../engine/testing/order_stream.h)) produces the same 300,000 requests every time: limit, market, IOC, FOK, GTC, post-only, iceberg, stop, stop-limit, cancels and modifies on two symbols.
 2. Every request and every event the engine emits is written as a line of text ([event_text.h](../../engine/tests/event_text.h)): 889,167 lines.
 3. The first 1,000 requests' lines are stored in full (`replay_small.txt`, readable in a diff). All lines are summarised as counts plus an FNV-1a hash (`replay_large.txt`).
 4. The test fails on the first line that differs and prints it.

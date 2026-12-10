@@ -17,7 +17,7 @@
 
 #include "core/clock.h"
 #include "matching/matching_engine.h"
-#include "support/order_stream.h"
+#include "testing/order_stream.h"
 
 // latency and throughput benchmark for the matching engine (ADR 0010).
 //
@@ -199,7 +199,7 @@ int main(int argc, char** argv) {
     {
         auto engine = std::make_unique<Engine>();
         engine->prepare_symbols(SYMBOLS);
-        support::OrderStream generator(SYMBOLS, support::OrderStreamConfig{ .seed = 7 });
+        testing::OrderStream generator(SYMBOLS, testing::OrderStreamConfig{ .seed = 7 });
 
         for (std::size_t index = 0; index < warmup; ++index) {
             stream.push_back(generator.next());

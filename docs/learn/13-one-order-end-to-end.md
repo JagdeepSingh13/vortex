@@ -125,7 +125,7 @@ The api and bronze read the *same* trades independently, and neither one slows t
 
 ## Step 3. The engine
 
-Code: [`engine/src/kafka_main.cpp`](../../engine/src/kafka_main.cpp). The engine is three threads joined by two lock-free queues:
+Code: [`engine/src/main.cpp`](../../engine/src/main.cpp) starts the threads; each thread has its own file in [`engine/src/kafka/`](../../engine/src/kafka/service.h). The engine is three threads joined by two lock-free queues:
 
 ```
  Kafka "orders"                                                                         Kafka "trades"
@@ -139,11 +139,11 @@ Code: [`engine/src/kafka_main.cpp`](../../engine/src/kafka_main.cpp). The engine
 
 ### 3a. Consumer thread: bytes → `InboundRequest`
 
-[`run_consumer`, kafka_main.cpp:120](../../engine/src/kafka_main.cpp:120):
+[`run_consumer`, consumer.cpp:38](../../engine/src/kafka/consumer.cpp:38):
 
 1. `rd_kafka_consumer_poll(100 ms)` returns one message, or nothing.
 2. It stamps `received = wall_clock_ns()`.
-3. `decoder.decode(...)` ([order_decoder.h:58](../../engine/src/kafka/order_decoder.h:58)):
+3. `decoder.decode(...)` ([order_decoder.h:58](../../engine/src/codec/order_decoder.h:58)):
    - It copies the bytes into a reused buffer with **padding**: simdjson reads in 32/64-byte SIMD blocks and may read past the end, so the buffer must have spare bytes.
    - It walks the JSON object once, with simdjson's **on-demand** API. Each known key fills a field and sets a bit in `seen_` (a bitmask that records which fields were present).
    - Integers are strict: `get_int64()` rejects `19002.0`, so a float price is a decode error.
@@ -163,17 +163,17 @@ The engine never commits offsets and starts at the **end** of `orders` each time
 - `pop`: if `head == tail` the queue is empty; otherwise it copies out `buffer[head & MASK]` and does `head.store(head+1, release)`.
 - **Release/acquire** ordering guarantees that the popper sees the item's bytes before it sees the new `tail`. Without it, the CPU could reorder the writes and the popper would read a half-written slot.
 - Each counter sits in its own 128-byte block (`alignas(128)`). If `head` and `tail` shared a cache line, the two cores would keep taking it from each other (**false sharing**), and every push and pop would get slower.
-- Items must be *trivially copyable* ([`messages.h`](../../engine/src/kafka/messages.h)): a push is a plain memory copy, with no allocation.
+- Items must be *trivially copyable* ([`messages.h`](../../engine/src/codec/messages.h)): a push is a plain memory copy, with no allocation.
 
 ### 3c. Engine thread: `ExchangeCore::handle`
 
-[`run_engine`, kafka_main.cpp:222](../../engine/src/kafka_main.cpp:222) pops a request and calls [`ExchangeCore::handle`, exchange_core.h:43](../../engine/src/exchange/exchange_core.h:43), which:
+[`run_engine`, engine_thread.cpp:33](../../engine/src/kafka/engine_thread.cpp:33) pops a request and calls [`ExchangeCore::handle`, exchange_core.h:43](../../engine/src/service/exchange_core.h:43), which:
 
 1. Reads **two clocks**:
    - `clock_.next()` is a *logical* counter (1, 2, 3, …). It is what the book uses for time priority, so replaying the same orders always gives identical results (the golden replay test depends on this).
    - `wall_clock_ns()`, read **once per request**, becomes `event_time_ns` on everything this request causes. It never influences matching (ADR 0009).
 2. Rejects unknown symbols and out-of-range ids.
-3. Builds the **exchange order id** with `make_order_id(participant, client_order_id)` = `participant << 40 | order_id` (24 bits + 40 bits, [protocol.h](../../engine/src/exchange/protocol.h)):
+3. Builds the **exchange order id** with `make_order_id(participant, client_order_id)` = `participant << 40 | order_id` (24 bits + 40 bits, [protocol.h](../../engine/src/service/protocol.h)):
    - The ids of two traders can never collide.
    - The owner of any order can be read straight out of its id, with no lookup table.
    - A trader can only cancel its own orders, because a cancel builds the id from the trader's own participant number.
@@ -197,7 +197,7 @@ The engine never commits offsets and starts at the **end** of `orders` each time
 
 - A **Level** ([level.h](../../engine/src/matching/level.h)) is one price, holding a **doubly linked list** of orders in arrival order. A new order goes to the tail, and matching takes from the head: this is **price-time priority** (FIFO). Removing an order from the middle (a cancel) is O(1) through its `prev`/`next` pointers.
 - An **Order** ([order.h](../../engine/src/matching/order.h)) is 64-byte aligned, at most 128 bytes, and knows its level (`parent_level`). That makes a cancel O(1): find the order in `orders_`, unlink it, done.
-- **No heap allocation while matching:** Orders and Levels come from `MemoryPool`s ([memory_pool.h](../../engine/src/core/memory_pool.h)), pre-allocated arrays whose free slots are chained in a free list, so allocate and free are a few pointer moves each. The maps use `std::pmr` memory resources carved from one big buffer allocated at start-up. Capacity per book (from `kafka_main.cpp`): 131,072 orders, 16,384 price levels, 16,384 stops, ~45 MB.
+- **No heap allocation while matching:** Orders and Levels come from `MemoryPool`s ([memory_pool.h](../../engine/src/core/memory_pool.h)), pre-allocated arrays whose free slots are chained in a free list, so allocate and free are a few pointer moves each. The maps use `std::pmr` memory resources carved from one big buffer allocated at start-up. Capacity per book (from `kafka/service.h`): 131,072 orders, 16,384 price levels, 16,384 stops, ~45 MB.
 
 ### 3e. The order book: what happens to our IOC buy
 
@@ -229,16 +229,16 @@ Other order types, in brief:
 
 ### 3f. From the book back to Kafka
 
-For each `TRADE` event, `ExchangeCore::publish_trade` calls `KafkaSink::trade` ([kafka_main.cpp:201](../../engine/src/kafka_main.cpp:201)). That builds an `OutboundTrade` with three parts: the trade, its `event_time_ns`, and the order's `client_time_ns`, which travels along for the end-to-end measurement. It then pushes it onto `OutboundQueue`, waiting if the queue is full.
+For each `TRADE` event, `ExchangeCore::publish_trade` calls `KafkaSink::trade` ([engine_thread.cpp:11](../../engine/src/kafka/engine_thread.cpp:11)). That builds an `OutboundTrade` with three parts: the trade, its `event_time_ns`, and the order's `client_time_ns`, which travels along for the end-to-end measurement. It then pushes it onto `OutboundQueue`, waiting if the queue is full.
 
 The private messages (fills for each trader, order acknowledgements) and the book updates are handed to the sink too, but they have no Kafka topic yet, so the Kafka sink ignores them.
 
 ### 3g. Publisher thread: `OutboundTrade` → trade.v1
 
-[`run_publisher`, kafka_main.cpp:269](../../engine/src/kafka_main.cpp:269):
+[`run_publisher`, publisher.cpp:49](../../engine/src/kafka/publisher.cpp:49):
 
 1. It pops a trade. If the queue is empty, it calls `rd_kafka_poll` (which runs the delivery callbacks) and sleeps 50 µs. That keeps a laptop core free, at the cost of ≤ 50 µs of delay.
-2. [`TradeEncoder::encode`](../../engine/src/kafka/trade_encoder.h) reverses the conversion: engine units → ticks and lots, and `owner_of` / `client_order_id_of` split each packed id back into (participant, order id). Every number goes through `std::format` as an integer. An illustrative message, with the real format:
+2. [`TradeEncoder::encode`](../../engine/src/codec/trade_encoder.h) reverses the conversion: engine units → ticks and lots, and `owner_of` / `client_order_id_of` split each packed id back into (participant, order id). Every number goes through `std::format` as an integer. An illustrative message, with the real format:
 
 ```json
 {"schema_version":1,"engine_run_id":"b6f5d018aba65f34","match_id":31194,"symbol":"AAPL",

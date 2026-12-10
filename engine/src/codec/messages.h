@@ -3,13 +3,13 @@
 #include <type_traits>
 
 #include "core/types.h"
-#include "exchange/protocol.h"
+#include "service/protocol.h"
 #include "matching/events.h"
 
 // what travels through the two SPSC queues around the engine thread.
 // trivially copyable and fixed size: a push is a plain copy, no allocation.
 
-namespace exchange::kafka {
+namespace exchange::codec {
 
     // consumer thread -> engine thread
     struct InboundRequest {

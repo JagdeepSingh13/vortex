@@ -10,8 +10,8 @@
 #include <simdjson.h>
 
 #include "core/types.h"
-#include "kafka/messages.h"
-#include "kafka/symbol_config.h"
+#include "codec/messages.h"
+#include "codec/symbol_config.h"
 
 // order.v1 JSON -> InboundRequest, on the consumer thread (never the matching thread).
 //
@@ -22,7 +22,7 @@
 // get_int64() rejects 18990.0, matching the "never floats" rule.
 // no exceptions: every simdjson call returns an error code that is checked.
 
-namespace exchange::kafka {
+namespace exchange::codec {
 
     enum class DecodeError : std::uint8_t {
         NONE,
