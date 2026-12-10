@@ -1,8 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(exchange LANGUAGES CXX)
-
-include(FetchContent)
+project(vortex_engine LANGUAGES CXX)
 
 find_package(Threads REQUIRED)
 
@@ -11,69 +9,76 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_library(cpp_exchange INTERFACE)
-
-target_include_directories(
-    cpp_exchange
-    INTERFACE
-        "${CMAKE_CURRENT_SOURCE_DIR}/src"
-)
-
-target_compile_features(cpp_exchange INTERFACE cxx_std_20)
-
-target_compile_options(
-    cpp_exchange
-    INTERFACE
-        -Wall
-        -Wextra
-        -Wpedantic
-        -fno-exceptions
-)
+# Targets, from the bottom up (ADR 0019):
+#
+#   vortex_core     header-only: core/, matching/, service/. No outside libraries.
+#   vortex_kafka    the Kafka service threads (kafka/*.cpp). librdkafka, simdjson, yaml-cpp.
+#   vortex_engine   the program: main.cpp + vortex_kafka
+#   latency_bench   benchmark: vortex_core only
+#   engine_tests    golden replay + SPSC tests: vortex_core only
+#
+# The benchmark and tests never link Kafka code, so the matching engine is built and
+# tested without any of the Kafka libraries.
 
 # ---- build options ----
 # VORTEX_SANITIZE: "address,undefined" or "thread" (separate build dirs, see Makefile)
 set(VORTEX_SANITIZE "" CACHE STRING "Sanitizers to enable, e.g. address,undefined or thread")
 option(VORTEX_WERROR "Treat warnings as errors" ON)
 
+# ---- vortex_core: matching engine and ExchangeCore (header-only) ----
+add_library(vortex_core INTERFACE)
+
+target_include_directories(vortex_core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_features(vortex_core INTERFACE cxx_std_20)
+
+# flags on vortex_core reach every target that links it, directly or through vortex_kafka
+target_compile_options(vortex_core INTERFACE -Wall -Wextra -Wpedantic -fno-exceptions)
+
 if(VORTEX_WERROR)
-    target_compile_options(cpp_exchange INTERFACE -Werror)
+    target_compile_options(vortex_core INTERFACE -Werror)
 endif()
 
 if(VORTEX_SANITIZE)
     # -fno-sanitize-recover: any finding fails the test instead of just printing
-    target_compile_options(cpp_exchange INTERFACE
+    target_compile_options(vortex_core INTERFACE
         -fsanitize=${VORTEX_SANITIZE} -fno-sanitize-recover=all -fno-omit-frame-pointer)
-    target_link_options(cpp_exchange INTERFACE -fsanitize=${VORTEX_SANITIZE})
+    target_link_options(vortex_core INTERFACE -fsanitize=${VORTEX_SANITIZE})
 endif()
 
-# ---- Kafka service: orders in, trades out (ADR 0014) ----
+# ---- vortex_kafka: consumer, engine and publisher threads (ADR 0014) ----
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(RDKAFKA REQUIRED IMPORTED_TARGET rdkafka=2.3.0)
 find_package(simdjson 3.6 REQUIRED)
 find_package(yaml-cpp 0.8 REQUIRED)
 
-add_executable(
-    vortex_engine
-    src/main.cpp
-    src/kafka/consumer.cpp
-    src/kafka/engine_thread.cpp
-    src/kafka/publisher.cpp
-    src/kafka/symbol_config.cpp
+add_library(
+    vortex_kafka
+    STATIC
+        src/kafka/consumer.cpp
+        src/kafka/engine_thread.cpp
+        src/kafka/publisher.cpp
+        src/kafka/symbol_config.cpp
 )
 
 target_link_libraries(
-    vortex_engine
-    PRIVATE
-        cpp_exchange
+    vortex_kafka
+    PUBLIC
+        vortex_core
         PkgConfig::RDKAFKA
+        Threads::Threads
+    PRIVATE
         simdjson::simdjson
         yaml-cpp::yaml-cpp
-        Threads::Threads
 )
 
 # yaml-cpp reports errors by throwing; only this file is built with exceptions and it
 # catches everything, so no exception reaches the -fno-exceptions engine code
 set_source_files_properties(src/kafka/symbol_config.cpp PROPERTIES COMPILE_OPTIONS -fexceptions)
+
+# ---- vortex_engine: the program ----
+add_executable(vortex_engine src/main.cpp)
+
+target_link_libraries(vortex_engine PRIVATE vortex_kafka)
 
 set_target_properties(
     vortex_engine
@@ -82,17 +87,11 @@ set_target_properties(
 )
 
 # ---- benchmark ----
-add_executable(
-    latency_bench
-    bench/latency_bench.cpp
-)
+add_executable(latency_bench bench/latency_bench.cpp)
 
-target_link_libraries(
-    latency_bench
-    PRIVATE
-        cpp_exchange
-)
+target_link_libraries(latency_bench PRIVATE vortex_core)
 
+# engine/ itself, for testing/order_stream.h
 target_include_directories(latency_bench PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 
 # recorded in every result file, so numbers always say how they were built
@@ -120,7 +119,7 @@ add_executable(
 target_link_libraries(
     engine_tests
     PRIVATE
-        cpp_exchange
+        vortex_core
         GTest::gtest_main
         Threads::Threads
 )
@@ -131,6 +130,7 @@ set_target_properties(
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
 )
 
+# engine/ itself, for testing/order_stream.h
 target_include_directories(engine_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(engine_tests PRIVATE
     VORTEX_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/golden")

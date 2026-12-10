@@ -57,11 +57,15 @@ What `CMakeLists.txt` declares (simplified):
 
 | Target | Kind | Built from |
 |---|---|---|
-| `cpp_exchange` | Header-only library (`INTERFACE`): just include paths and flags | `src/` |
-| `exchange` | Program: the TCP exchange server | `src/exchange_main.cpp` |
-| `simulation` | Program: engine + bots in one process | `tools/simulation.cpp` |
-| `liquidity_bot`, `trader_terminal` | Programs: TCP clients | `tools/*.cpp` |
-| `engine_smoke_test` | Test program, registered with `add_test` | `tests/engine_smoke_test.cpp` |
+| `vortex_core` | Header-only library (`INTERFACE`): include paths, warnings, sanitizer flags. No outside libraries | `src/core/`, `src/matching/`, `src/service/` |
+| `vortex_kafka` | Static library: the consumer, engine and publisher threads. Links librdkafka, simdjson, yaml-cpp | `src/kafka/*.cpp` |
+| `vortex_engine` | Program: the engine as a Kafka service | `src/main.cpp` + `vortex_kafka` |
+| `latency_bench` | Program: the benchmark. Links `vortex_core` only | `bench/latency_bench.cpp` |
+| `engine_tests` | Test program (GoogleTest): golden replay + SPSC queue. Links `vortex_core` only | `tests/*.cpp` |
+
+Because the benchmark and tests link only `vortex_core`, the matching engine builds and is tested without any Kafka library. Flags set on `vortex_core` (warnings, `-fno-exceptions`, sanitizers) reach every target that links it, directly or through `vortex_kafka`.
+
+(Until M5 this table listed the TCP exchange, bots and trader terminal; they were removed in ADR 0015. The layout above is from ADR 0019.)
 
 Compiler flags set for every target: `-std=c++20 -Wall -Wextra -Wpedantic -fno-exceptions`.
 - `-Wall -Wextra -Wpedantic`: turn on most warnings.
