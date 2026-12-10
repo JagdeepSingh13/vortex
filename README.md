@@ -2,12 +2,9 @@
 
 A real-time market data platform: a C++ matching engine streams trades through Kafka into an Apache Iceberg lakehouse, a Spring Boot API serves live prices, and dbt models plus a dashboard turn the data into analytics.
 
-```
-simulator / Order API -> Kafka "orders" -> C++ matching engine -> Kafka "trades"
-Kafka "trades" -> Redis live prices
-Kafka "trades" -> Spark Structured Streaming -> Iceberg bronze/silver -> dbt gold -> dashboard
-```
+![vortex system](docs/diagrams/img/system.svg)
 
+- Diagrams: [docs/diagrams/](docs/diagrams/) (the system above and the inside of the engine)
 - Design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Plan: [docs/ROADMAP.md](docs/ROADMAP.md) (plain-language version: [docs/MILESTONES.md](docs/MILESTONES.md))
 - Decisions: [docs/decisions/](docs/decisions/)

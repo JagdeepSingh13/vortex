@@ -4,6 +4,8 @@ Status: event contracts are **v1** (M1); lakehouse table layouts are proposals u
 
 ## Data flow
 
+Pictures: [diagrams/](diagrams/README.md) (the whole system and the inside of the engine).
+
 ```
 simulator / Order API (Spring Boot) -> Kafka "orders" -> C++ matching engine -> Kafka "trades"
 Kafka "trades" -> Redis live prices (read by the Order API)
