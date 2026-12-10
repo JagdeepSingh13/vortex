@@ -16,6 +16,7 @@ One milestone at a time, one branch per milestone (`mN-short-name`). A milestone
 | M7 | Silver tables | `m7-silver` |
 | M9 | dbt gold models and Airflow | `m9-gold` |
 | M9.5 | Real-time analytics (ClickHouse + Grafana) | `m9.5-clickhouse` |
+| M9.7 | Market assistant (agentic AI: questions and alerts) | `m9.7-market-assistant` |
 | M10 | AWS via Terraform | `m10-aws` |
 | M11 | Dashboard, CI and presentation polish | `m11-polish` |
 
@@ -96,6 +97,17 @@ Added 2026-11-01, after the lakehouse so its results can be checked against gold
 - Live Grafana dashboard for questions across the market: top movers, buy vs sell pressure, market activity, large trades, volume by participant, rolling volatility, pipeline freshness. Ad-hoc SQL over live data.
 - Not a source of truth: gold stays authoritative. ClickHouse's numbers are reconciled against gold.
 - **Acceptance:** trades reach ClickHouse within seconds while the simulator runs (measured); a ClickHouse vs gold reconciliation for the same time range passes; the dashboard runs from a clean clone.
+
+## M9.7 — Market assistant (agentic AI)
+Added 2026-12-10, after M9.5 because it queries gold and ClickHouse and searches the dbt docs. A chat agent for people using the platform, planned with LangGraph (confirmed in the ADR). The LLM understands the request and writes SQL or an alert rule; plain code runs everything. Live alerts never go through the LLM.
+- **Router:** each message is classified as a question or an alert request; when unsure, the assistant asks instead of guessing.
+- **Question path:** find relevant tables by searching dbt model and column docs (RAG); the LLM writes SQL using those docs and earlier chat turns (follow-ups work); the SQL runs as a read-only database user with a row limit and timeout; on error the LLM fixes the query, up to a fixed number of retries; the answer is a table or chart and always shows the SQL that ran. If retries run out, it says it could not answer and shows the last error.
+- **Alert path:** the LLM drafts a typed rule (symbol, condition, threshold, window), not free text; code validates it (symbol exists, values within limits) and sends it back to be fixed if invalid; code tests the rule on past data and reports how often it would have fired; the graph pauses for human approval (LangGraph `interrupt`); approved rules are saved; rejected rules are not.
+- **Live alert checker:** a small service with no LLM evaluates saved rules against the live Redis prices from M8 and shows fired alerts to the user.
+- **Evals:** a test set of questions with known correct answers and alert requests with expected rules, scored automatically; results committed as a dated file with the model and conditions.
+- **Decisions for an ADR at the start of the milestone:** LLM provider and model, agent framework and exact versions (every new dependency approved first), where rules are stored, chat interface until the M11 dashboard (simple web page or terminal), how dbt docs are indexed for search, cost limits per request.
+- API keys live only in `.env`; `.env.example` lists the variable names.
+- **Acceptance:** the question eval set and the alert eval set pass at a threshold agreed in the ADR (measured, with model and date); the SQL user provably cannot write; no alert rule is saved without approval (test); an approved rule fires on live prices while the simulator runs; the assistant runs from a clean clone with only an API key added to `.env`.
 
 ## M10 — AWS via Terraform
 - `infra/terraform/`: S3 bucket(s) and catalog for the lakehouse; the rest stays local unless we decide otherwise (ADR).
