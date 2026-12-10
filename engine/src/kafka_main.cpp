@@ -18,7 +18,7 @@
 #include "core/clock.h"
 #include "core/spsc_queue.h"
 #include "core/types.h"
-#include "exchange/exchange_core.h"
+#include "service/exchange_core.h"
 #include "kafka/latency.h"
 #include "kafka/messages.h"
 #include "kafka/order_decoder.h"
@@ -47,7 +47,7 @@ namespace {
 
     // a few hundred thousand resting orders per book; ~45 MB per symbol
     using Engine = matching::MatchingEngine<131'072, 16'384, 8'192, 16'384>;
-    using Core = gateway::ExchangeCore<Engine>;
+    using Core = service::ExchangeCore<Engine>;
     using InboundQueue = core::SPSCQueue<kafka::InboundRequest, 65'536>;
     using OutboundQueue = core::SPSCQueue<kafka::OutboundTrade, 65'536>;
 

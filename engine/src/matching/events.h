@@ -29,7 +29,7 @@ namespace exchange::matching {
         INVALID_MODIFICATION,
         INVALID_ICEBERG_DISPLAY,
         ORDER_POOL_EXHAUSTED,
-        // gateway level rejects (before the order reaches a book)
+        // request level rejects by ExchangeCore (before the order reaches a book)
         UNKNOWN_SYMBOL,
         INVALID_CLIENT_ORDER_ID,
     };

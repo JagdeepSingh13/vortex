@@ -3,7 +3,7 @@
 #include <type_traits>
 
 #include "core/types.h"
-#include "exchange/protocol.h"
+#include "service/protocol.h"
 #include "matching/events.h"
 
 // what travels through the two SPSC queues around the engine thread.

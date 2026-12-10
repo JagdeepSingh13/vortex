@@ -47,7 +47,7 @@ A tick here is 0.01: the smallest allowed price step.
 
 ### Why the engine is single-threaded
 
-From [exchange/engine_runner.h](../../engine/src/exchange/engine_runner.h): the order book is **only ever touched by one thread**, so matching needs **no locks at all**. Real exchanges do the same: one thread per group of symbols, fed by queues. Locks would add unpredictable waiting (latency spikes) exactly where speed matters most.
+From [exchange/engine_runner.h](../../engine/src/service/engine_runner.h): the order book is **only ever touched by one thread**, so matching needs **no locks at all**. Real exchanges do the same: one thread per group of symbols, fed by queues. Locks would add unpredictable waiting (latency spikes) exactly where speed matters most.
 
 The engine loop:
 
@@ -80,7 +80,7 @@ buffer:  [ ][ ][x][x][x][ ][ ][ ]     fixed size, power of two, preallocated
 
 ### What happens when a queue is full
 
-Two deliberate rules ([engine_runner.h](../../engine/src/exchange/engine_runner.h)):
+Two deliberate rules ([engine_runner.h](../../engine/src/service/engine_runner.h)):
 - **Private reports** (your fill, your cancel) must never be lost, so the engine waits for room.
 - **Market data** is a stream of snapshots, and the next one replaces this one. If a slow reader's queue is full, the update is **dropped** and counted (`md dropped` on the dashboard) rather than stalling the engine.
 
@@ -131,7 +131,7 @@ Two deliberate rules ([engine_runner.h](../../engine/src/exchange/engine_runner.
 Differences from `run-sim`:
 - A **gateway thread** owns all network sockets. It turns TCP bytes into requests and pushes them into the same kind of SPSC queues. The engine thread never touches the network.
 - Up to 16 clients can connect (16 session slots).
-- Clients speak a small binary protocol ([net/wire.h](../../engine/src/net/wire.h), [exchange/protocol.h](../../engine/src/exchange/protocol.h)).
+- Clients speak a small binary protocol ([net/wire.h](../../engine/src/net/wire.h), [exchange/protocol.h](../../engine/src/service/protocol.h)).
 
 Step by step:
 

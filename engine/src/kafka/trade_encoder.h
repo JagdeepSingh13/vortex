@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "core/types.h"
-#include "exchange/protocol.h"
+#include "service/protocol.h"
 #include "kafka/messages.h"
 #include "kafka/symbol_config.h"
 

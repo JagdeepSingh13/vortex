@@ -167,13 +167,13 @@ The engine never commits offsets and starts at the **end** of `orders` each time
 
 ### 3c. Engine thread: `ExchangeCore::handle`
 
-[`run_engine`, kafka_main.cpp:222](../../engine/src/kafka_main.cpp:222) pops a request and calls [`ExchangeCore::handle`, exchange_core.h:43](../../engine/src/exchange/exchange_core.h:43), which:
+[`run_engine`, kafka_main.cpp:222](../../engine/src/kafka_main.cpp:222) pops a request and calls [`ExchangeCore::handle`, exchange_core.h:43](../../engine/src/service/exchange_core.h:43), which:
 
 1. Reads **two clocks**:
    - `clock_.next()` is a *logical* counter (1, 2, 3, …). It is what the book uses for time priority, so replaying the same orders always gives identical results (the golden replay test depends on this).
    - `wall_clock_ns()`, read **once per request**, becomes `event_time_ns` on everything this request causes. It never influences matching (ADR 0009).
 2. Rejects unknown symbols and out-of-range ids.
-3. Builds the **exchange order id** with `make_order_id(participant, client_order_id)` = `participant << 40 | order_id` (24 bits + 40 bits, [protocol.h](../../engine/src/exchange/protocol.h)):
+3. Builds the **exchange order id** with `make_order_id(participant, client_order_id)` = `participant << 40 | order_id` (24 bits + 40 bits, [protocol.h](../../engine/src/service/protocol.h)):
    - The ids of two traders can never collide.
    - The owner of any order can be read straight out of its id, with no lookup table.
    - A trader can only cancel its own orders, because a cancel builds the id from the trader's own participant number.
