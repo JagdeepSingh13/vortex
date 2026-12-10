@@ -9,7 +9,7 @@
 
 #include "event_text.h"
 #include "matching/matching_engine.h"
-#include "support/order_stream.h"
+#include "testing/order_stream.h"
 
 // golden replay: a fixed, seeded order stream goes through the engine and every
 // request + resulting event is written as text. the output must match the files in
@@ -52,7 +52,7 @@ namespace exchange::testing {
             static Engine engine;  // static: the books are several MB, too big for the stack
             engine.prepare_symbols(SYMBOLS);
 
-            support::OrderStream stream(SYMBOLS);
+            OrderStream stream(SYMBOLS);
             for (std::size_t index = 0; index < requests; ++index) {
                 const matching::InboundOrder order = stream.next();
                 sink(to_text(order), false);

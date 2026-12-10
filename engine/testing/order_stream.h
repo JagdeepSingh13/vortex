@@ -14,7 +14,7 @@
 // deterministic stream of engine requests for the golden replay test and the benchmark.
 // same seed -> same requests on every compiler and platform: it uses its own splitmix64
 // generator and integer arithmetic only (std:: distributions differ between libraries).
-// lives outside the engine: it allocates and is never on the matching thread.
+// lives in engine/testing/, outside src/: it allocates and is never on the matching thread.
 //
 // two modes:
 //   open loop (default, golden test): cancels/modifies may target orders that are already
@@ -22,7 +22,7 @@
 //   feedback (benchmark): pass each request's events to observe(); finished orders are
 //     dropped, so cancels and modifies hit live orders like a real trading client
 
-namespace exchange::support {
+namespace exchange::testing {
 
     class SplitMix64 {
     public:
